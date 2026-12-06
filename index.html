@@ -347,7 +347,7 @@ $('#me').addEventListener('click',async e=>{
   if(b.id==='save'){
     const nick=(draft.nick||'').trim().slice(0,20);if(!nick){setMsg('Indiquez votre prénom.');return}
     const me=mine(),id=me?me.id:newId(12);
-    try{await db.collection('members').doc(id).set({nick,col:draft.col,order:me?.order||Date.now()});myId=id;ls.set('lt-me-'+code,id);editing=false;picking=false;draft=null;setMsg('');renderAll()}catch(x){err()}
+    const prev=myId;myId=id;ls.set('lt-me-'+code,id);try{await db.collection('members').doc(id).set({nick,col:draft.col,order:me?.order||Date.now()});editing=false;picking=false;draft=null;setMsg('');renderAll()}catch(x){myId=prev;ls.set('lt-me-'+code,prev);err()}
     return;
   }
   if(b.dataset.s){if(b.dataset.s==='trip'&&days[dates[0]]?.[myId]?.s!=='trip'){tripOpen=true;renderMe();return}setStatus(myId,dates[0],b.dataset.s);return}
