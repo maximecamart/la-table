@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La table</title>
+<meta name="theme-color" content="#33241a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="La table">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131110);--ink:light-dark(#1c1917,#f2ede8);--mut:light-dark(#6f6862,#a69d95);--acc:#d9932b;--card:light-dark(#ffffff,#1d1a18);--line:light-dark(#e9e4de,#33302c);--soft:light-dark(#f7f5f2,#191715)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.fig{position:relative;min-height:400px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+.in{width:100%;min-height:48px;font:16px Inter,sans-serif;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.go{min-height:48px;padding:0 22px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
+.ghost{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:500}
+.lnk{background:none;border:0;padding:4px 0;color:var(--mut);text-decoration:underline;text-underline-offset:3px;font-size:14px;min-height:40px}
+.lbl{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.demo{background:#fff4dc;color:#5c4210;font-size:14px;padding:10px max(5vw,16px);text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Mode démo : les réponses restent sur cet appareil. Suivez le guide pour relier l'appli à Firebase et la partager avec la famille.</div>
+
+<!-- Écran d'accueil : créer ou rejoindre -->
+<style>
+.onb{min-height:100svh;display:grid;place-items:center;padding:32px max(5vw,16px)}
+.onb .box{width:100%;max-width:440px}
+.onb svg{display:block;width:100%;height:auto;margin-bottom:24px}
+.onb h1{font-size:44px}
+.onb p{color:var(--mut);margin:10px 0 22px}
+.onb .sep{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:14px;margin:22px 0}
+.onb .sep::before,.onb .sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.onb .row{display:flex;gap:8px}.onb .row .in{flex:1;text-transform:uppercase;letter-spacing:.06em}
+</style>
+<section class="onb" id="onb" hidden>
+  <div class="box">
+    <svg viewBox="0 0 440 170" aria-hidden="true">
+      <defs><linearGradient id="wd0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3f2c"/><stop offset="1" stop-color="#33241a"/></linearGradient></defs>
+      <ellipse cx="220" cy="92" rx="170" ry="62" fill="#000" opacity=".1"/><ellipse cx="220" cy="85" rx="165" ry="58" fill="url(#wd0)"/>
+      <g fill="#fbf8f4"><ellipse cx="120" cy="70" rx="20" ry="16"/><ellipse cx="220" cy="50" rx="20" ry="16"/><ellipse cx="320" cy="70" rx="20" ry="16"/><ellipse cx="170" cy="112" rx="20" ry="16"/><ellipse cx="270" cy="112" rx="20" ry="16"/></g>
+      <g fill="#b8664a"><circle cx="60" cy="58" r="16"/></g><g fill="#4f8069"><circle cx="220" cy="14" r="16"/></g><g fill="#46709c"><circle cx="380" cy="58" r="16"/></g><g fill="#a5707c"><circle cx="150" cy="156" r="13"/></g><g fill="#73668f"><circle cx="290" cy="156" r="13"/></g>
+    </svg>
+    <h1>La table de la famille</h1>
+    <p>Chaque soir, chacun indique s'il dîne à la maison. Tout le monde voit qui sera à table.</p>
+    <button type="button" class="go" id="create" style="width:100%">Créer la table de ma famille</button>
+    <div class="sep">ou</div>
+    <label class="lbl" for="codein" style="margin-top:0">J'ai reçu un code</label>
+    <div class="row"><input class="in" id="codein" maxlength="20" placeholder="Ex. K7PX-29QM" autocomplete="off" autocapitalize="characters"><button type="button" class="ghost" id="join">Rejoindre</button></div>
+    <p class="err" id="onberr" style="color:#b4493a;margin:10px 0 0"></p>
+  </div>
+</section>
+
+<div id="app" hidden>
+<style>
+.hd{border-bottom:1px solid var(--line);padding-bottom:22px}
+.hd h1{font-size:clamp(38px,6vw,52px)}
+.hd .d{margin:6px 0 16px;font-size:17px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px 18px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:15px;white-space:nowrap}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.chip.big{font-size:17px;font-weight:600}
+.msg{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--soft);font-size:14px}
+.msg:empty{display:none}
+</style>
+<header class="band hd">
+  <div class="wrap">
+    <h1>La table de la famille</h1>
+    <p class="d" id="date"></p>
+    <div class="chips" id="chips"></div>
+    <p class="msg" id="msg"></p>
+  </div>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(16px,3vw,44px);align-items:start}
+.me{border:1px solid var(--line);border-radius:14px;padding:22px;background:var(--card)}
+.me h2{font-size:30px}
+.me .hi{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.me .hi div{flex:1}
+.me p{margin:6px 0}
+.sts{display:grid;gap:6px;margin:10px 0 4px}
+.st{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:16px;text-align:left;transition:background .15s,border-color .15s}
+.st i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.st[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--bg));font-weight:600}
+.st[aria-pressed=true]::after{content:"";margin-left:auto;width:12px;height:7px;border:solid var(--c);border-width:0 0 2px 2px;transform:rotate(-45deg) translate(2px,-2px)}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);background:var(--c);box-shadow:0 0 0 1px var(--line)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.whos{display:grid;gap:6px;margin:12px 0}
+.whos button{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;text-align:left}
+.trip{background:var(--soft);border-radius:10px;padding:12px 14px;margin:8px 0}
+.trip .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.trip .row .in{flex:1 1 160px;width:auto}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.fig{min-height:290px}}
+</style>
+<section class="band">
+  <div class="wrap hero">
+    <div class="fig" id="fig" role="img" aria-label="La table du dîner"><svg id="svg"></svg></div>
+    <div class="me" id="me"><h2>Ce soir</h2><p>Chargement…</p></div>
+  </div>
+</section>
+
+<style>
+.plan{background:var(--soft);border-top:1px solid var(--line)}
+.plan h2{font-size:34px}
+.plan .sub{color:var(--mut);margin:6px 0 18px}
+.grid{border-collapse:separate;border-spacing:5px;min-width:640px;width:100%}
+.grid th{font-weight:500;font-size:14px;color:var(--mut);text-align:center;white-space:nowrap;padding:0 4px}
+.grid tbody th{text-align:left;color:var(--ink)}
+.who{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.cell{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:13px;color:var(--mut);white-space:nowrap}
+.cell[data-on]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--ink)}
+.cell[data-on]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+.cell.today{outline:1.5px solid var(--ink);outline-offset:1px}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);background:var(--card)}
+.pop{position:fixed;z-index:9;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:4px;width:230px;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+.pop b{padding:4px 6px;font-size:14px;font-weight:600}
+.pop .st{min-height:42px;font-size:15px}
+</style>
+<section class="band plan">
+  <div class="wrap">
+    <h2>Les sept prochains soirs</h2>
+    <p class="sub">Touchez une case pour indiquer une présence. Chacun peut aussi répondre pour un autre.</p>
+    <div class="scroll" id="plan"></div>
+  </div>
+</section>
+<div class="pop" id="pop" hidden role="menu"></div>
+
+<style>
+.fam h2{font-size:28px;margin-bottom:8px}
+.fam p{color:var(--mut);margin:4px 0 14px;max-width:68ch}
+.mem{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.mem li{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border:1px solid var(--line);border-radius:999px;font-weight:500}
+.mem button{min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:13px}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.inv>div{border:1px solid var(--line);border-radius:14px;padding:18px}
+.code{font:600 28px/1.2 Inter,sans-serif;letter-spacing:.08em;margin:6px 0 12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.inv ol{margin:6px 0 0;padding-left:20px;color:var(--mut)}
+@media(max-width:700px){.inv{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band fam">
+  <div class="wrap">
+    <h2>La famille</h2>
+    <ul class="mem" id="mem"></ul>
+    <div class="inv">
+      <div>
+        <b>Inviter quelqu'un</b>
+        <p style="margin:4px 0 0">Envoyez ce code ou le lien. Pas besoin de compte : on choisit simplement son prénom.</p>
+        <div class="code" id="code"></div>
+        <div class="btns"><button type="button" class="go" id="share">Envoyer l'invitation</button><button type="button" class="ghost" id="copy">Copier le lien</button></div>
+        <p id="copied" style="margin:8px 0 0;font-size:14px"></p>
+      </div>
+      <div>
+        <b>Installer sur le téléphone</b>
+        <button type="button" class="go" id="install" hidden style="margin-top:10px">Installer l'application</button>
+        <ol>
+          <li>iPhone : dans Safari, bouton Partager, puis « Sur l'écran d'accueil ».</li>
+          <li>Android : dans Chrome, menu ⋮, puis « Installer l'application ».</li>
+        </ol>
+        <div class="btns" style="margin-top:14px"><button type="button" class="lnk" id="switch">Je ne suis pas la bonne personne</button><button type="button" class="lnk" id="leave">Quitter cette table</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const COLS=['#b8664a','#4f8069','#a5707c','#46709c','#8a7653','#73668f'];
+const S={in:{l:'Présent',sh:'Présent',c:'#2e7d5b'},late:{l:'En retard',sh:'Retard',c:'#c98a1e'},maybe:{l:'Je ne sais pas encore',sh:'À voir',c:'#868c95'},out:{l:'Absent ce soir',sh:'Absent',c:'#b4493a'},trip:{l:'En voyage',sh:'Voyage',c:'#3f6fa8'}};
+const ORD=['in','late','maybe','out','trip'];
+const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+/* ---------- Stockage : Firebase si configuré, sinon démo locale ---------- */
+function localStore(){
+  const KEY='lt-demo';let data={};try{data=JSON.parse(ls.get(KEY)||'{}')}catch(e){}
+  const subs=new Set();
+  const snapOf=p=>{const pre=p+'/';const docs=Object.keys(data).filter(k=>k.startsWith(pre)&&!k.slice(pre.length).includes('/')).map(k=>({id:k.slice(pre.length),data:()=>data[k]}));return{docs,metadata:{fromCache:false}}};
+  const emit=()=>subs.forEach(s=>s.cb(snapOf(s.p)));
+  const save=()=>{ls.set(KEY,JSON.stringify(data));setTimeout(emit,0)};
+  addEventListener('storage',e=>{if(e.key===KEY){try{data=JSON.parse(e.newValue||'{}')}catch(x){}emit()}});
+  const docRef=p=>({set:async b=>{data[p]=JSON.parse(JSON.stringify(b));save()},delete:async()=>{delete data[p];save()}});
+  return{collection:p=>({onSnapshot(cb){const s={p,cb};subs.add(s);setTimeout(()=>cb(snapOf(p)),0);return()=>subs.delete(s)},doc:id=>docRef(p+'/'+id)}),doc:docRef};
+}
+function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function fireStore(){
+  const V='10.12.2';
+  await loadScript(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`);
+  await loadScript(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore-compat.js`);
+  firebase.initializeApp(window.FIREBASE_CONFIG);
+  const fs=firebase.firestore();
+  try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+  return{collection:p=>fs.collection(p),doc:p=>fs.doc(p)};
+}
+
+/* ---------- État ---------- */
+let raw=null,code=null,myId=null;
+let members=[],days={},trips={},dates=[],uns=[],editing=false,picking=false,tripOpen=false,draft=null,loadT=null,gotMembers=false;
+const busy={};
+const P=p=>'families/'+code+'/'+p;
+const db={collection:p=>raw.collection(P(p)),doc:p=>raw.doc(P(p))};
+
+function mkDates(){dates=[];for(let i=0;i<7;i++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);dates.push(ymd(d))}}
+function pd(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function dl(s,o){return pd(s).toLocaleDateString('fr-FR',o||{weekday:'long',day:'numeric',month:'long'})}
+function eff(u,dt){const d=days[dt]?.[u];if(d&&d.s)return d;const t=trips[u];if(t&&dt>=t.from&&dt<t.until)return{s:'trip',note:d?.note||''};return d||{}}
+function setMsg(t){$('#msg').textContent=t||''}
+function ini(n){const w=String(n).trim().split(/[\s-]+/).filter(Boolean);return ((w[0]||'?')[0]+(w[1]?w[1][0]:'')).toUpperCase()}
+function disc(m,r){return `<circle r="${r}" fill="${m.col}"/><text y="${r*.36}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="${r*.9}" fill="#fff">${esc(ini(m.nick))}</text>`}
+const ava=(m,w)=>`<svg viewBox="-20 -20 40 40" width="${w}" height="${w}" aria-hidden="true">${disc(m,20)}</svg>`;
+const fmtCode=c=>c.slice(0,4)+'-'+c.slice(4);
+const normCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const mine=()=>members.find(m=>m.id===myId);
+
+function counts(dt){const c={in:0,late:0,maybe:0,out:0,trip:0,none:0};members.forEach(m=>{const s=eff(m.id,dt).s;c[s||'none']++});return c}
+
+function renderHead(){
+  $('#date').textContent=cap(dl(dates[0]))+' · qui dîne à la maison ce soir';
+  const c=counts(dates[0]),n=c.in+c.late;
+  if(!members.length){$('#chips').innerHTML='';return}
+  const ch=(col,t,b)=>`<span class="chip${b?' big':''}" style="--c:${col}"><i></i>${t}</span>`;
+  $('#chips').innerHTML=ch(S.in.c,`${n} ${n>1?'couverts':'couvert'}`,1)+(c.late?ch(S.late.c,c.late+' en retard'):'')+(c.maybe?ch(S.maybe.c,c.maybe+' à confirmer'):'')+(c.out?ch(S.out.c,c.out+(c.out>1?' absents':' absent')):'')+(c.trip?ch(S.trip.c,c.trip+' en voyage'):'')+(c.none?ch('#c4bdb6',c.none+' sans réponse'):'');
+}
+
+function drawTable(){
+  const s=$('#svg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const cx=W/2,cy=H/2,rx=Math.min(W*.31,240),ry=Math.min(H*.23,100),n=members.length,dt=dates[0];
+  const ar=Math.max(15,Math.min(21,W*.042));
+  let h=`<defs><linearGradient id="wd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3f2c"/><stop offset="1" stop-color="#33241a"/></linearGradient></defs>`;
+  const seat=i=>{const a=-Math.PI/2+(i+.5)*2*Math.PI/n;return{co:Math.cos(a),sn:Math.sin(a)}};
+  members.forEach((m,i)=>{const {co,sn}=seat(i),x=cx+(rx+ar*1.15)*co,y=cy+(ry+ar*1.15)*sn;h+=`<circle cx="${x}" cy="${y}" r="${ar*1.25}" fill="var(--soft)" stroke="var(--line)"/>`});
+  h+=`<ellipse cx="${cx}" cy="${cy+10}" rx="${rx+6}" ry="${ry+6}" fill="#000" opacity=".12"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#wd)"/>`;
+  for(let k=1;k<5;k++)h+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx*k/5}" ry="${ry*k/5}" fill="none" stroke="#fff" stroke-opacity=".04"/>`;
+  h+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx-3}" ry="${ry-3}" fill="none" stroke="#fff" stroke-opacity=".12"/>`;
+  const c=counts(dt),cnt=c.in+c.late;
+  h+=n?`<text x="${cx}" y="${cy+8}" text-anchor="middle" font-family="Instrument Serif,Georgia,serif" font-size="${Math.min(46,rx*.28)}" fill="#f5ede4">${cnt}</text><text x="${cx}" y="${cy+26}" text-anchor="middle" font-size="11" fill="#f5ede4" opacity=".7">${cnt>1?'couverts':'couvert'}</text>`
+    :`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="13" fill="#f5ede4" opacity=".8">Personne pour l’instant</text>`;
+  members.forEach((m,i)=>{
+    const {co,sn}=seat(i),st=eff(m.id,dt).s,here=st==='in'||st==='late';
+    const px=cx+(rx-ar*1.05)*co,py=cy+(ry-ar*.8)*sn,pr=ar*.75;
+    if(here)h+=`<ellipse cx="${px}" cy="${py}" rx="${pr}" ry="${pr*.82}" fill="#fbf8f4"/><ellipse cx="${px}" cy="${py}" rx="${pr*.66}" ry="${pr*.54}" fill="none" stroke="#e3dbd2"/>${st==='late'?`<circle cx="${px}" cy="${py}" r="${pr*.18}" fill="${S.late.c}"/>`:''}`;
+    else h+=`<ellipse cx="${px}" cy="${py}" rx="${pr}" ry="${pr*.82}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-dasharray="3 4"/>`;
+    const x=cx+(rx+ar*1.15)*co,y=cy+(ry+ar*1.15)*sn;
+    h+=`<g transform="translate(${x} ${y})" opacity="${here?1:st?.4:.75}">${disc(m,ar)}</g>`;
+    if(st&&!here)h+=`<circle cx="${x+ar*.78}" cy="${y+ar*.72}" r="${ar*.32}" fill="${S[st].c}" stroke="var(--bg)" stroke-width="2"/>`;
+    if(!st)h+=`<circle cx="${x+ar*.78}" cy="${y+ar*.72}" r="${ar*.32}" fill="var(--bg)" stroke="#b9b1a9" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+    const top=sn<-.55,ly=top?y-ar*1.55:y+ar*1.25+15,nm=m.nick.length>11&&W<520?m.nick.slice(0,10)+'…':m.nick;
+    let lx=x,an='middle';if(lx<46){an='start';lx=Math.max(4,x-ar)}else if(lx>W-46){an='end';lx=Math.min(W-4,x+ar)}
+    h+=`<text x="${lx}" y="${ly}" text-anchor="${an}" font-size="${W<520?12.5:14}" font-weight="600" fill="var(--ink)" opacity="${here||!st?1:.55}">${esc(nm)}</text>`;
+  });
+  s.innerHTML=h;
+  $('#fig').setAttribute('aria-label',`La table ce soir : ${cnt} couverts sur ${n} personnes`);
+}
+
+function keepFocus(root,fn){const a=document.activeElement,id=a&&root.contains(a)?a.id:null,p=id&&a.selectionStart!=null?a.selectionStart:null;fn();if(id){const el=document.getElementById(id);if(el){el.focus();if(p!=null)try{el.setSelectionRange(p,p)}catch(e){}}}}
+
+function renderMe(){
+  const box=$('#me');
+  if(!gotMembers){box.innerHTML='<h2>Ce soir</h2><p>Chargement…</p>';return}
+  const me=mine();
+  keepFocus(box,()=>{
+    if(!me&&members.length&&!picking){
+      box.innerHTML=`<h2>Qui êtes-vous ?</h2><p style="color:var(--mut)">Choisissez votre prénom. Cet appareil s'en souviendra.</p><div class="whos">${members.map(m=>`<button type="button" data-pick="${esc(m.id)}">${ava(m,34)}${esc(m.nick)}</button>`).join('')}</div><button type="button" class="lnk" id="notme">Je ne suis pas dans la liste</button>`;
+      return;
+    }
+    if(!me||editing){
+      if(!draft)draft={nick:me?.nick||'',col:me?.col||COLS[members.length%COLS.length]};
+      box.innerHTML=`<h2>${me?'Modifier mon profil':'Créer mon profil'}</h2><p style="color:var(--mut)">Votre prénom et une couleur, pour vous repérer à table et dans le planning.</p>
+      <label class="lbl" for="nick">Prénom</label><input class="in" id="nick" maxlength="20" value="${esc(draft.nick)}" placeholder="Prénom" autocomplete="given-name">
+      <span class="lbl">Couleur</span><div class="sw">${COLS.map(c=>`<button type="button" data-c="${c}" style="--c:${c}" aria-pressed="${draft.col===c}" aria-label="Couleur"></button>`).join('')}</div>
+      <div class="btns" style="display:flex;gap:10px;align-items:center;margin-top:16px"><button type="button" class="go" id="save">Enregistrer</button>${me||members.length?'<button type="button" class="lnk" id="cancel">Annuler</button>':''}</div>`;
+      return;
+    }
+    const today=dates[0],cur=eff(myId,today),t=trips[myId],onTrip=t&&t.until>today;
+    box.innerHTML=`<div class="hi">${ava(me,52)}<div><h2>Bonsoir ${esc(me.nick)}</h2><button type="button" class="lnk" id="edit">Modifier mon profil</button></div></div>
+      <p style="font-weight:600">Pour le dîner de ce soir :</p>
+      <div class="sts">${ORD.map(s=>`<button type="button" class="st" data-s="${s}" style="--c:${S[s].c}" aria-pressed="${cur.s===s}"><i></i>${S[s].l}</button>`).join('')}</div>
+      ${tripOpen?`<div class="trip"><b>Absent plusieurs jours</b><div class="row"><label for="ret">De retour pour le dîner le</label><input class="in" type="date" id="ret" min="${dates[1]}" value="${dates[3]}"><button type="button" class="go" id="tripok">Valider</button><button type="button" class="lnk" id="tripno">Annuler</button></div></div>`:''}
+      ${onTrip&&!tripOpen?`<div class="trip">En voyage, de retour le <b>${esc(dl(t.until))}</b>. <button type="button" class="lnk" id="back">Je suis rentré·e</button></div>`:''}
+      <label class="lbl" for="note">Un mot pour ce soir</label><input class="in" id="note" maxlength="60" placeholder="Ex. j’arrive vers 21 h, gardez-moi une assiette" value="${esc(days[today]?.[myId]?.note||'')}">`;
+  });
+}
+
+function renderPlan(){
+  const p=$('#plan');
+  if(!members.length){p.innerHTML='<div class="empty">Personne n’a encore créé de profil.</div>';return}
+  p.innerHTML=`<table class="grid"><thead><tr><th>&nbsp;</th>${dates.map((d,i)=>`<th>${i===0?'Ce soir':i===1?'Demain':cap(dl(d,{weekday:'short',day:'numeric'}))}</th>`).join('')}</tr></thead><tbody>${members.map(m=>`<tr><th scope="row"><span class="who">${ava(m,28)}${esc(m.nick)}</span></th>${dates.map((d,i)=>{const e=eff(m.id,d);const note=days[d]?.[m.id]?.note;return `<td><button type="button" class="cell${i===0?' today':''}" data-u="${esc(m.id)}" data-d="${d}" ${e.s?`data-on style="--c:${S[e.s].c}"`:''} ${note?`title="${esc(note)}"`:''} aria-label="${esc(m.nick)}, ${esc(dl(d))} : ${e.s?S[e.s].l:'pas de réponse'}${note?', note : '+esc(note):''}">${e.s?S[e.s].sh:'—'}${note?' *':''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+function renderFam(){
+  $('#mem').innerHTML=members.map(m=>`<li>${ava(m,28)}${esc(m.nick)}${m.id!==myId?` <button type="button" data-del="${esc(m.id)}">Retirer</button>`:''}</li>`).join('')||'<li style="padding:8px 14px">Aucun profil</li>';
+  $('#code').textContent=fmtCode(code);
+}
+
+function renderAll(){renderHead();drawTable();renderMe();renderPlan();renderFam()}
+
+function err(){setMsg('L’enregistrement a échoué. Vérifiez la connexion et réessayez.')}
+async function setStatus(u,d,s){
+  const key=d+'/'+u;if(busy[key])return;
+  const cur=days[d]?.[u]||{};let body;
+  if(s===null||cur.s===s)body=cur.note?{s:null,note:cur.note,at:Date.now()}:null;else body={s,note:cur.note||'',at:Date.now()};
+  days[d]={...(days[d]||{})};if(body)days[d][u]=body;else delete days[d][u];renderAll();
+  busy[key]=true;const ref=db.collection('days/'+d+'/who').doc(u);
+  try{body?await ref.set(body):await ref.delete()}catch(e){err()}
+  busy[key]=false;
+}
+async function setNote(note){
+  const d=dates[0],key=d+'/'+myId,cur=days[d]?.[myId]||{};if((cur.note||'')===note||busy[key])return;
+  const body={s:cur.s||null,note,at:Date.now()};days[d]={...(days[d]||{}),[myId]:body};
+  busy[key]=true;const ref=db.collection('days/'+d+'/who').doc(myId);
+  try{(body.s||note)?await ref.set(body):await ref.delete()}catch(e){err()}busy[key]=false;
+}
+function newId(n){let s='';const a=new Uint32Array(n);crypto.getRandomValues(a);a.forEach(x=>s+=ALPH[x%ALPH.length]);return s}
+
+$('#me').addEventListener('input',e=>{if(e.target.id==='nick'&&draft)draft.nick=e.target.value});
+$('#me').addEventListener('change',e=>{if(e.target.id==='note')setNote(e.target.value.trim())});
+$('#me').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pick){myId=b.dataset.pick;ls.set('lt-me-'+code,myId);renderAll();return}
+  if(b.id==='notme'){picking=true;draft=null;renderMe();return}
+  if(b.dataset.c){draft.col=b.dataset.c;renderMe();return}
+  if(b.id==='edit'){editing=true;draft=null;renderMe();return}
+  if(b.id==='cancel'){editing=false;picking=false;draft=null;renderMe();return}
+  if(b.id==='save'){
+    const nick=(draft.nick||'').trim().slice(0,20);if(!nick){setMsg('Indiquez votre prénom.');return}
+    const me=mine(),id=me?me.id:newId(12);
+    try{await db.collection('members').doc(id).set({nick,col:draft.col,order:me?.order||Date.now()});myId=id;ls.set('lt-me-'+code,id);editing=false;picking=false;draft=null;setMsg('');renderAll()}catch(x){err()}
+    return;
+  }
+  if(b.dataset.s){if(b.dataset.s==='trip'&&days[dates[0]]?.[myId]?.s!=='trip'){tripOpen=true;renderMe();return}setStatus(myId,dates[0],b.dataset.s);return}
+  if(b.id==='tripno'){tripOpen=false;renderMe();return}
+  if(b.id==='tripok'){
+    const v=$('#ret').value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v<=dates[0]){setMsg('Choisissez une date de retour après aujourd’hui.');return}
+    tripOpen=false;trips[myId]={from:dates[0],until:v};
+    try{await db.collection('trips').doc(myId).set({from:dates[0],until:v});if(days[dates[0]]?.[myId]?.s)await setStatus(myId,dates[0],null);else renderAll()}catch(x){err()}
+    return;
+  }
+  if(b.id==='back'){delete trips[myId];renderAll();try{await db.collection('trips').doc(myId).delete()}catch(x){err()}}
+});
+
+const pop=$('#pop');let popFor=null;
+function closePop(){pop.hidden=true;popFor=null}
+$('#plan').addEventListener('click',e=>{
+  const c=e.target.closest('.cell');if(!c)return;
+  popFor={u:c.dataset.u,d:c.dataset.d};const m=members.find(x=>x.id===popFor.u),cur=eff(popFor.u,popFor.d).s;
+  pop.innerHTML=`<b>${esc(m?m.nick:'')} · ${esc(cap(dl(popFor.d,{weekday:'long',day:'numeric'})))}</b>${ORD.map(s=>`<button type="button" class="st" role="menuitem" data-s="${s}" style="--c:${S[s].c}" aria-pressed="${cur===s}"><i></i>${S[s].l}</button>`).join('')}<button type="button" class="lnk" data-s="" role="menuitem">Effacer la réponse</button>`;
+  pop.hidden=false;popY=scrollY;const r=c.getBoundingClientRect(),pw=230,ph=pop.offsetHeight;
+  pop.style.left=Math.max(8,Math.min(innerWidth-pw-8,r.left+r.width/2-pw/2))+'px';
+  pop.style.top=(r.bottom+ph+8<innerHeight?r.bottom+6:Math.max(8,r.top-ph-6))+'px';
+  pop.querySelector('button').focus();e.stopPropagation();
+});
+pop.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||!popFor)return;const {u,d}=popFor;closePop();setStatus(u,d,b.dataset.s||null);e.stopPropagation()});
+document.addEventListener('click',e=>{if(!pop.hidden&&!pop.contains(e.target))closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+let popY=0;
+addEventListener('scroll',()=>{if(!pop.hidden&&Math.abs(scrollY-popY)>40)closePop()},{passive:true});
+
+$('#mem').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-del]');if(!b)return;
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer';return}
+  try{await db.collection('members').doc(b.dataset.del).delete()}catch(x){err()}
+});
+
+/* ---------- Invitation, installation ---------- */
+const inviteUrl=()=>location.origin+location.pathname+'#code='+code;
+const inviteText=()=>`Rejoins la table de la famille pour dire si tu dînes à la maison : ${inviteUrl()} (code ${fmtCode(code)})`;
+$('#share').addEventListener('click',async()=>{
+  if(navigator.share){try{await navigator.share({title:'La table de la famille',text:inviteText()})}catch(e){}return}
+  copy();
+});
+async function copy(){try{await navigator.clipboard.writeText(inviteText());$('#copied').textContent='Invitation copiée, collez-la dans un message.'}catch(e){$('#copied').textContent=inviteText()}}
+$('#copy').addEventListener('click',copy);
+$('#switch').addEventListener('click',()=>{myId=null;ls.set('lt-me-'+code,null);picking=false;editing=false;renderAll();scrollTo({top:0,behavior:'smooth'})});
+$('#leave').addEventListener('click',e=>{
+  const b=e.currentTarget;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer : quitter cette table sur cet appareil';return}
+  ls.set('lt-code',null);location.hash='';location.reload();
+});
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').hidden=false});
+$('#install').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('#install').hidden=true});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- Démarrage ---------- */
+function subDays(){
+  uns.forEach(f=>f());uns=[];mkDates();days={};
+  dates.forEach(dt=>uns.push(db.collection('days/'+dt+'/who').onSnapshot(snap=>{
+    const o={};snap.docs.forEach(d=>{const v=d.data()||{};const s=ORD.includes(v.s)?v.s:null,note=String(v.note||'').slice(0,60);if(s||note)o[d.id]={s,note,at:+v.at||0}});
+    days[dt]=o;renderAll();
+  },()=>setMsg('Impossible de charger le planning pour le moment.'))));
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code&&dates[0]!==ymd(new Date()))subDays()});
+
+function openTable(c){
+  code=c;ls.set('lt-code',c);myId=ls.get('lt-me-'+c);
+  $('#onb').hidden=true;$('#app').hidden=false;
+  mkDates();renderAll();
+  loadT=setTimeout(()=>setMsg('La connexion est lente : l’affichage n’est peut-être pas à jour.'),10000);
+  db.collection('members').onSnapshot(snap=>{
+    members=snap.docs.map(d=>{const v=d.data()||{};return{id:d.id,nick:String(v.nick||'?').slice(0,20),col:COLS.includes(v.col)?v.col:COLS[0],order:+v.order||0}}).sort((a,b)=>a.order-b.order);
+    gotMembers=true;if(!snap.metadata.fromCache){clearTimeout(loadT);setMsg('')}
+    if(myId&&!snap.metadata.fromCache&&!members.some(m=>m.id===myId)){myId=null;ls.set('lt-me-'+code,null)}
+    renderAll();
+  },()=>{clearTimeout(loadT);setMsg('Impossible de charger la famille. Vérifiez la configuration Firebase.')});
+  db.collection('trips').onSnapshot(snap=>{
+    const o={};const re=/^\d{4}-\d\d-\d\d$/;snap.docs.forEach(d=>{const v=d.data()||{};if(re.test(v.from)&&re.test(v.until))o[d.id]={from:v.from,until:v.until}});
+    trips=o;renderAll();
+  },()=>{});
+  subDays();
+}
+
+$('#create').addEventListener('click',()=>openTable(newId(8)));
+function tryJoin(){const c=normCode($('#codein').value);if(c.length!==8){$('#onberr').textContent='Le code fait 8 caractères, par exemple K7PX-29QM.';return}openTable(c)}
+$('#join').addEventListener('click',tryJoin);
+$('#codein').addEventListener('keydown',e=>{if(e.key==='Enter')tryJoin()});
+
+const ro=new ResizeObserver(drawTable);ro.observe($('#svg'));
+
+(async()=>{
+  if(window.FIREBASE_CONFIG){try{raw=await fireStore()}catch(e){raw=null}}
+  if(!raw){raw=localStore();$('#demo').hidden=false}
+  const m=location.hash.match(/code=([A-Za-z0-9-]+)/);
+  if(m){const c=normCode(m[1]);history.replaceState(null,'',location.pathname);if(c.length===8){openTable(c);return}}
+  const saved=ls.get('lt-code');
+  if(saved)openTable(saved);else $('#onb').hidden=false;
+})();
+}
+</script>
+</body>
+</html>
